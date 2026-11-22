@@ -14,7 +14,6 @@
 export interface GuestInput {
   name: string;
   dietary_preference: string;
-  alcohol_free: boolean;
   is_primary: boolean;
   co_primary: boolean;
 }
@@ -25,7 +24,6 @@ export interface RSVPRequest {
 export interface PresetGuestInput {
   id?: number /* int64 */;
   name: string;
-  alcohol_free: boolean;
 }
 export interface CreateInviteRequest {
   name: string;
@@ -76,7 +74,6 @@ export interface GuestResponse {
   id: number /* int64 */;
   name: string;
   dietary_preference: string;
-  alcohol_free: boolean;
   is_primary: boolean;
   co_primary: boolean;
 }

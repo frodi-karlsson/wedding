@@ -7,7 +7,6 @@ import "wedding/backend/internal/db"
 type GuestInput struct {
 	Name              string `json:"name"`
 	DietaryPreference string `json:"dietary_preference"`
-	AlcoholFree       bool   `json:"alcohol_free"`
 	IsPrimary         bool   `json:"is_primary"`
 	CoPrimary         bool   `json:"co_primary"`
 }
@@ -18,9 +17,8 @@ type RSVPRequest struct {
 }
 
 type PresetGuestInput struct {
-	ID          int64  `json:"id,omitempty"`
-	Name        string `json:"name"`
-	AlcoholFree bool   `json:"alcohol_free"`
+	ID   int64  `json:"id,omitempty"`
+	Name string `json:"name"`
 }
 
 type CreateInviteRequest struct {
@@ -86,7 +84,6 @@ type GuestResponse struct {
 	ID                int64  `json:"id"`
 	Name              string `json:"name"`
 	DietaryPreference string `json:"dietary_preference"`
-	AlcoholFree       bool   `json:"alcohol_free"`
 	IsPrimary         bool   `json:"is_primary"`
 	CoPrimary         bool   `json:"co_primary"`
 }
@@ -143,7 +140,7 @@ type ListInvitesResponse struct {
 func toPresetGuests(in []PresetGuestInput) []db.PresetGuest {
 	out := make([]db.PresetGuest, len(in))
 	for i, g := range in {
-		out[i] = db.PresetGuest{ID: g.ID, Name: g.Name, AlcoholFree: g.AlcoholFree}
+		out[i] = db.PresetGuest{ID: g.ID, Name: g.Name}
 	}
 	return out
 }
@@ -154,7 +151,6 @@ func toGuestResponse(g *db.Guest) GuestResponse {
 		ID:                g.ID,
 		Name:              g.Name,
 		DietaryPreference: g.DietaryPreference,
-		AlcoholFree:       g.AlcoholFree,
 		IsPrimary:         g.IsPrimary,
 		CoPrimary:         g.CoPrimary,
 	}

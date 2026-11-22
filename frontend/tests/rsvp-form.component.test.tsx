@@ -8,7 +8,7 @@ import { mockTask, mockFailingTask, settleTasks } from './tasks';
 const mockInviteResponse: InviteWithGuestsResponse = {
   invite: { id: 'K3M7X', name: 'Ada & Guest', min_plus: 0, max_plus: 2, submitted: false, message: '' },
   guests: [
-    { id: 1, name: 'Ada', dietary_preference: 'vegetarian', alcohol_free: false, is_primary: true, co_primary: false },
+    { id: 1, name: 'Ada', dietary_preference: 'vegetarian', is_primary: true, co_primary: false },
   ],
 };
 
@@ -58,7 +58,7 @@ test('should disable submit when a guest name is empty', async () => {
   const emptyNameResponse: InviteWithGuestsResponse = {
     invite: { id: 'K3M7X', name: 'Ada & Guest', min_plus: 0, max_plus: 2, submitted: false, message: '' },
     guests: [
-      { id: 1, name: '', dietary_preference: '', alcohol_free: false, is_primary: true, co_primary: false },
+      { id: 1, name: '', dietary_preference: '', is_primary: true, co_primary: false },
     ],
   };
   vi.spyOn(api, 'getInvite').mockReturnValueOnce(mockTask(emptyNameResponse));
@@ -78,20 +78,3 @@ test('should show an error message when the invite fails to load', async () => {
   expect(screen.getByText(/Could not load your invitation/i)).toBeInTheDocument();
 });
 
-test('should render the alcohol-free box ticked for a guest the admin preset', async () => {
-  vi.spyOn(api, 'getInvite').mockReturnValueOnce(
-    mockTask<InviteWithGuestsResponse>({
-      invite: { id: 'K3M7X', name: 'Ada', min_plus: 0, max_plus: 1, submitted: false, message: '' },
-      guests: [
-        { id: 1, name: 'Ada', dietary_preference: '', alcohol_free: false, is_primary: true, co_primary: false },
-        { id: 2, name: 'Kid', dietary_preference: '', alcohol_free: true, is_primary: false, co_primary: false },
-      ],
-    }),
-  );
-
-  render(() => <RsvpForm lang="en" />);
-  await settleTasks();
-
-  const boxes = screen.getAllByRole('checkbox', { name: 'Alcohol-free' }) as HTMLInputElement[];
-  expect(boxes.map((b) => b.checked)).toEqual([false, true]);
-});

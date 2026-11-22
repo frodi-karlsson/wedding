@@ -63,20 +63,17 @@ type Guest struct {
 	InviteID          string
 	Name              string
 	DietaryPreference string
-	AlcoholFree       bool
 	IsPrimary         bool
 	CoPrimary         bool
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
 }
 
-// PresetGuest is a guest the admin sets up on an invite before the RSVP. The
-// invitee sees AlcoholFree prefilled and can still change it when responding.
+// PresetGuest is a guest the admin sets up on an invite before the RSVP.
 // ID is zero for a guest being added and the existing row's id otherwise.
 type PresetGuest struct {
-	ID          int64
-	Name        string
-	AlcoholFree bool
+	ID   int64
+	Name string
 }
 
 // Store is the storage contract used by the invite service and handlers.
@@ -179,7 +176,7 @@ func (s *SQLiteStore) GetInviteWithGuests(ctx context.Context, id string) (Invit
 		return Invite{}, nil, err
 	}
 	rows, err := s.db.QueryContext(ctx,
-		"SELECT id, invite_id, name, dietary_preference, alcohol_free, is_primary, co_primary, created_at, updated_at FROM guests WHERE invite_id=? ORDER BY is_primary DESC, co_primary DESC, id ASC",
+		"SELECT id, invite_id, name, dietary_preference, is_primary, co_primary, created_at, updated_at FROM guests WHERE invite_id=? ORDER BY is_primary DESC, co_primary DESC, id ASC",
 		id)
 	if err != nil {
 		return Invite{}, nil, err
@@ -189,11 +186,10 @@ func (s *SQLiteStore) GetInviteWithGuests(ctx context.Context, id string) (Invit
 	var guests []Guest
 	for rows.Next() {
 		var g Guest
-		var alcoholFree, isPrimary, coPrimary int
-		if err := rows.Scan(&g.ID, &g.InviteID, &g.Name, &g.DietaryPreference, &alcoholFree, &isPrimary, &coPrimary, &g.CreatedAt, &g.UpdatedAt); err != nil {
+		var isPrimary, coPrimary int
+		if err := rows.Scan(&g.ID, &g.InviteID, &g.Name, &g.DietaryPreference, &isPrimary, &coPrimary, &g.CreatedAt, &g.UpdatedAt); err != nil {
 			return Invite{}, nil, err
 		}
-		g.AlcoholFree = alcoholFree == 1
 		g.IsPrimary = isPrimary == 1
 		g.CoPrimary = coPrimary == 1
 		guests = append(guests, g)
@@ -265,8 +261,8 @@ func reconcilePresets(ctx context.Context, tx *sql.Tx, inviteID string, presets 
 		isPrimary, coPrimary := presetFlags(i, group)
 		if p.ID == 0 {
 			if _, err := tx.ExecContext(ctx,
-				"INSERT INTO guests (invite_id, name, alcohol_free, is_primary, co_primary) VALUES (?, ?, ?, ?, ?)",
-				inviteID, p.Name, p.AlcoholFree, isPrimary, coPrimary); err != nil {
+				"INSERT INTO guests (invite_id, name, is_primary, co_primary) VALUES (?, ?, ?, ?)",
+				inviteID, p.Name, isPrimary, coPrimary); err != nil {
 				return err
 			}
 			continue
@@ -276,8 +272,8 @@ func reconcilePresets(ctx context.Context, tx *sql.Tx, inviteID string, presets 
 		}
 		delete(unclaimed, p.ID)
 		if _, err := tx.ExecContext(ctx,
-			"UPDATE guests SET name=?, alcohol_free=?, is_primary=?, co_primary=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
-			p.Name, p.AlcoholFree, isPrimary, coPrimary, p.ID); err != nil {
+			"UPDATE guests SET name=?, is_primary=?, co_primary=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
+			p.Name, isPrimary, coPrimary, p.ID); err != nil {
 			return err
 		}
 	}
@@ -344,13 +340,9 @@ func (s *SQLiteStore) SubmitRSVP(ctx context.Context, inviteID string, guests []
 		if g.CoPrimary {
 			coPrimary = 1
 		}
-		var alcoholFree int
-		if g.AlcoholFree {
-			alcoholFree = 1
-		}
 		if _, err := tx.ExecContext(ctx,
-			"INSERT INTO guests (invite_id, name, dietary_preference, alcohol_free, is_primary, co_primary) VALUES (?, ?, ?, ?, ?, ?)",
-			inviteID, g.Name, g.DietaryPreference, alcoholFree, isPrimary, coPrimary); err != nil {
+			"INSERT INTO guests (invite_id, name, dietary_preference, is_primary, co_primary) VALUES (?, ?, ?, ?, ?)",
+			inviteID, g.Name, g.DietaryPreference, isPrimary, coPrimary); err != nil {
 			return Invite{}, nil, err
 		}
 	}
@@ -406,8 +398,8 @@ func (s *SQLiteStore) insertInvite(ctx context.Context, name string, minPlus, ma
 	for i, p := range presets {
 		isPrimary, coPrimary := presetFlags(i, group)
 		if _, err := tx.ExecContext(ctx,
-			"INSERT INTO guests (invite_id, name, alcohol_free, is_primary, co_primary) VALUES (?, ?, ?, ?, ?)",
-			id, p.Name, p.AlcoholFree, isPrimary, coPrimary); err != nil {
+			"INSERT INTO guests (invite_id, name, is_primary, co_primary) VALUES (?, ?, ?, ?)",
+			id, p.Name, isPrimary, coPrimary); err != nil {
 			return "", err
 		}
 	}
@@ -439,7 +431,7 @@ func getInviteTx(ctx context.Context, tx *sql.Tx, id string) (Invite, error) {
 // as GetInviteWithGuests.
 func getGuestsTx(ctx context.Context, tx *sql.Tx, inviteID string) ([]Guest, error) {
 	rows, err := tx.QueryContext(ctx,
-		"SELECT id, invite_id, name, dietary_preference, alcohol_free, is_primary, co_primary, created_at, updated_at FROM guests WHERE invite_id=? ORDER BY is_primary DESC, co_primary DESC, id ASC",
+		"SELECT id, invite_id, name, dietary_preference, is_primary, co_primary, created_at, updated_at FROM guests WHERE invite_id=? ORDER BY is_primary DESC, co_primary DESC, id ASC",
 		inviteID)
 	if err != nil {
 		return nil, err
@@ -449,11 +441,10 @@ func getGuestsTx(ctx context.Context, tx *sql.Tx, inviteID string) ([]Guest, err
 	var guests []Guest
 	for rows.Next() {
 		var g Guest
-		var alcoholFree, isPrimary, coPrimary int
-		if err := rows.Scan(&g.ID, &g.InviteID, &g.Name, &g.DietaryPreference, &alcoholFree, &isPrimary, &coPrimary, &g.CreatedAt, &g.UpdatedAt); err != nil {
+		var isPrimary, coPrimary int
+		if err := rows.Scan(&g.ID, &g.InviteID, &g.Name, &g.DietaryPreference, &isPrimary, &coPrimary, &g.CreatedAt, &g.UpdatedAt); err != nil {
 			return nil, err
 		}
-		g.AlcoholFree = alcoholFree == 1
 		g.IsPrimary = isPrimary == 1
 		g.CoPrimary = coPrimary == 1
 		guests = append(guests, g)

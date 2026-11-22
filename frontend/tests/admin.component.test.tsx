@@ -23,9 +23,9 @@ const mockLogoutResponse: StatusResponse = { status: 'ok' };
 const familyInvite: InviteWithGuestsResponse = {
   invite: { id: 'X4M9B', name: 'Bob', min_plus: 1, max_plus: 3, submitted: false, message: '' },
   guests: [
-    { id: 1, name: 'Bob', dietary_preference: '', alcohol_free: false, is_primary: true, co_primary: false },
-    { id: 2, name: 'Kid', dietary_preference: '', alcohol_free: true, is_primary: false, co_primary: false },
-    { id: 3, name: 'Cara', dietary_preference: 'vegan', alcohol_free: false, is_primary: false, co_primary: false },
+    { id: 1, name: 'Bob', dietary_preference: '', is_primary: true, co_primary: false },
+    { id: 2, name: 'Kid', dietary_preference: '', is_primary: false, co_primary: false },
+    { id: 3, name: 'Cara', dietary_preference: 'vegan', is_primary: false, co_primary: false },
   ],
 };
 
@@ -62,10 +62,6 @@ function renderFamilyEditForm(onSubmit = vi.fn()): typeof onSubmit {
     />
   ));
   return onSubmit;
-}
-
-function alcoholFreeBoxes(): HTMLInputElement[] {
-  return screen.getAllByRole('checkbox', { name: 'Alcohol-free' }) as HTMLInputElement[];
 }
 
 function guestNameInputs(): string[] {
@@ -149,8 +145,8 @@ test('should show the submission view when clicking view', async () => {
     mockTask<InviteWithGuestsResponse>({
       invite: { id: 'X4M9B', name: 'Bob', min_plus: 1, max_plus: 3, submitted: true, message: 'Cannot wait!' },
       guests: [
-        { id: 1, name: 'Bob', dietary_preference: 'Vegetarian', alcohol_free: true, is_primary: true, co_primary: false },
-        { id: 2, name: 'Cara', dietary_preference: '', alcohol_free: false, is_primary: false, co_primary: false },
+        { id: 1, name: 'Bob', dietary_preference: 'Vegetarian', is_primary: true, co_primary: false },
+        { id: 2, name: 'Cara', dietary_preference: '', is_primary: false, co_primary: false },
       ],
     }),
   );
@@ -183,44 +179,7 @@ test('should show the get-invite screen with the shareable link when clicking Ge
   expect(screen.getByDisplayValue('https://example.com/en?id=H7K2Q')).toBeInTheDocument();
 });
 
-test('should send preset alcohol-free flags when creating an invite', async () => {
-  vi.spyOn(api, 'createInvite').mockReturnValueOnce(
-    mockTask<InviteWithGuestsResponse>({
-      invite: { id: 'K3M7X', name: 'Ada', min_plus: 0, max_plus: 1, submitted: false, message: '' },
-      guests: [],
-    }),
-  );
-  await renderDashboard();
-  fireEvent.click(screen.getByText('+ New invite'));
-  fireEvent.input(screen.getByRole('textbox', { name: 'Name (primary invitee)' }), { target: { value: 'Ada' } });
-  fireEvent.click(screen.getByText('+ Add name'));
-  fireEvent.input(document.querySelector('.guest-name') as HTMLInputElement, { target: { value: 'Kid' } });
-
-  fireEvent.click(alcoholFreeBoxes()[1]);
-  submitAdminForm();
-  await settleTasks();
-
-  expect(api.createInvite).toHaveBeenCalledWith({
-    name: 'Ada',
-    min_plus: 0,
-    max_plus: 1,
-    guests: [
-      { name: 'Ada', alcohol_free: false },
-      { name: 'Kid', alcohol_free: true },
-    ],
-    group: false,
-  });
-});
-
-test('should show preset alcohol-free flags ticked when editing an invite', () => {
-  renderFamilyEditForm();
-
-  const checked = alcoholFreeBoxes().map((b) => b.checked);
-
-  expect(checked).toEqual([false, true, false]);
-});
-
-test('should save an edited invite with each guest\'s id and alcohol-free flag', () => {
+test('should save an edited invite with each guest\'s id', () => {
   const onSubmit = renderFamilyEditForm();
 
   submitAdminForm();
@@ -231,42 +190,26 @@ test('should save an edited invite with each guest\'s id and alcohol-free flag',
     min_plus: 1,
     max_plus: 3,
     guests: [
-      { id: 1, name: 'Bob', alcohol_free: false },
-      { id: 2, name: 'Kid', alcohol_free: true },
-      { id: 3, name: 'Cara', alcohol_free: false },
+      { id: 1, name: 'Bob' },
+      { id: 2, name: 'Kid' },
+      { id: 3, name: 'Cara' },
     ],
     link_lang: 'en',
     group: false,
   });
 });
 
-test('should save the primary invitee as alcohol-free when its box is ticked', () => {
-  const onSubmit = renderFamilyEditForm();
-
-  fireEvent.click(alcoholFreeBoxes()[0]);
-  submitAdminForm();
-
-  expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
-    guests: [
-      { id: 1, name: 'Bob', alcohol_free: true },
-      { id: 2, name: 'Kid', alcohol_free: true },
-      { id: 3, name: 'Cara', alcohol_free: false },
-    ],
-  }));
-});
-
-test('should keep each remaining guest\'s id and flag when removing a middle guest', () => {
+test('should keep each remaining guest\'s id when removing a middle guest', () => {
   const onSubmit = renderFamilyEditForm();
 
   fireEvent.click(screen.getAllByText('Remove')[0]);
   submitAdminForm();
 
   expect(guestNameInputs()).toEqual(['Cara']);
-  expect(alcoholFreeBoxes().map((b) => b.checked)).toEqual([false, false]);
   expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
     guests: [
-      { id: 1, name: 'Bob', alcohol_free: false },
-      { id: 3, name: 'Cara', alcohol_free: false },
+      { id: 1, name: 'Bob' },
+      { id: 3, name: 'Cara' },
     ],
   }));
 });
@@ -287,9 +230,9 @@ test('should send the edited guests to updateInvite when saving from the panel',
     min_plus: 1,
     max_plus: 3,
     guests: [
-      { id: 1, name: 'Bob', alcohol_free: false },
-      { id: 2, name: 'Kid', alcohol_free: true },
-      { id: 3, name: 'Cara', alcohol_free: false },
+      { id: 1, name: 'Bob' },
+      { id: 2, name: 'Kid' },
+      { id: 3, name: 'Cara' },
     ],
     group: false,
   });

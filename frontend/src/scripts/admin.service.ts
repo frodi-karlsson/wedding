@@ -39,7 +39,7 @@ export function createEmptyForm(lang: Lang): InviteForm {
     name: '',
     min_plus: 0,
     max_plus: 1,
-    guests: [{ name: '', alcohol_free: false }],
+    guests: [{ name: '' }],
     link_lang: lang,
     group: false,
   };
@@ -54,8 +54,8 @@ export function formFromInvite(
   const ordered = group ? guests : sortPrimaryFirst(guests);
   const presets =
     guests.length > 0
-      ? ordered.map((g) => ({ id: g.id, name: g.name, alcohol_free: g.alcohol_free }))
-      : [{ name: invite.name, alcohol_free: false }];
+      ? ordered.map((g) => ({ id: g.id, name: g.name }))
+      : [{ name: invite.name }];
   return {
     id: invite.id,
     name: invite.name,

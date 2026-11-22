@@ -128,7 +128,7 @@ func TestSubmitRSVP_Valid_SendsEmailAndReturnsSaved(t *testing.T) {
 
 	body := RSVPRequest{Guests: []GuestInput{
 		{Name: "Frodi & Carla", IsPrimary: true},
-		{Name: "Plus1", DietaryPreference: "vegan", AlcoholFree: true},
+		{Name: "Plus1", DietaryPreference: "vegan"},
 	}}
 	rec := jsonRequest(t, srv, http.MethodPost, "/invites/"+fmt.Sprint(id)+"/rsvp", body, false)
 	if rec.Code != http.StatusOK {
@@ -643,27 +643,6 @@ func presets(names ...string) []PresetGuestInput {
 	return out
 }
 
-func TestAdminCreateInvite_PresetAlcoholFreeIsReturned(t *testing.T) {
-	srv, _ := newTestServer(t)
-	body := CreateInviteRequest{Name: "Parent", MinPlus: 0, MaxPlus: 1, Guests: []PresetGuestInput{
-		{Name: "Parent"},
-		{Name: "Kid", AlcoholFree: true},
-	}}
-
-	rec := jsonRequest(t, srv, http.MethodPost, "/admin/invites", body, true)
-
-	if rec.Code != http.StatusCreated {
-		t.Fatalf("status = %d, want 201, body=%s", rec.Code, rec.Body.String())
-	}
-	var resp InviteWithGuestsResponse
-	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
-		t.Fatalf("decode: %v", err)
-	}
-	if resp.Guests[0].AlcoholFree || !resp.Guests[1].AlcoholFree {
-		t.Errorf("alcohol_free = [%v %v], want [false true]", resp.Guests[0].AlcoholFree, resp.Guests[1].AlcoholFree)
-	}
-}
-
 func TestAdminUpdateInvite_KeepsGuestMatchedByID(t *testing.T) {
 	srv, _ := newTestServer(t)
 	cookies := loginAndGetCookies(t, srv)
@@ -672,7 +651,7 @@ func TestAdminUpdateInvite_KeepsGuestMatchedByID(t *testing.T) {
 	path := "/admin/invites/" + created.Invite.ID
 	body := UpdateInviteRequest{Name: "A", MinPlus: 0, MaxPlus: 2, Guests: []PresetGuestInput{
 		{ID: created.Guests[0].ID, Name: "A"},
-		{ID: created.Guests[2].ID, Name: "C", AlcoholFree: true},
+		{ID: created.Guests[2].ID, Name: "C"},
 	}}
 
 	rec := jsonRequestWithCookies(t, srv, http.MethodPut, path, body, cookies)
@@ -681,8 +660,8 @@ func TestAdminUpdateInvite_KeepsGuestMatchedByID(t *testing.T) {
 		t.Fatalf("status = %d, want 200; body: %s", rec.Code, rec.Body.String())
 	}
 	got := decodeInvite(t, rec).Guests
-	if len(got) != 2 || got[1].ID != created.Guests[2].ID || got[1].Name != "C" || !got[1].AlcoholFree {
-		t.Errorf("guests = %+v, want A then C (id %d, alcohol-free)", got, created.Guests[2].ID)
+	if len(got) != 2 || got[1].ID != created.Guests[2].ID || got[1].Name != "C" {
+		t.Errorf("guests = %+v, want A then C (id %d)", got, created.Guests[2].ID)
 	}
 }
 

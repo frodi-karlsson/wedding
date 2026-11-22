@@ -20,7 +20,6 @@ export function AdminForm(props: AdminFormProps): JSX.Element {
   const form = untrack(() => props.form);
 
   const [name, setName] = createSignal(form.guests[0]?.name ?? '');
-  const [nameAlcoholFree, setNameAlcoholFree] = createSignal(form.guests[0]?.alcohol_free ?? false);
   const [minPlus, setMinPlus] = createSignal(String(form.min_plus));
   const [maxPlus, setMaxPlus] = createSignal(String(form.max_plus));
   const [presets, setPresets] = createSignal<PresetGuestInput[]>(form.guests.slice(1));
@@ -50,7 +49,7 @@ export function AdminForm(props: AdminFormProps): JSX.Element {
   function addName() {
     if (!canAddName()) return;
     setCountError('');
-    setPresets((prev) => [...prev, { name: '', alcohol_free: false }]);
+    setPresets((prev) => [...prev, { name: '' }]);
   }
 
   function removeName(index: number) {
@@ -68,7 +67,7 @@ export function AdminForm(props: AdminFormProps): JSX.Element {
     const trimmedName = name().trim();
     if (!trimmedName) return;
     const allGuests = [
-      { id: form.guests[0]?.id, name: trimmedName, alcohol_free: nameAlcoholFree() },
+      { id: form.guests[0]?.id, name: trimmedName },
       ...presets().filter((p) => p.name.trim().length > 0),
     ];
 
@@ -136,14 +135,6 @@ export function AdminForm(props: AdminFormProps): JSX.Element {
           onInput={(e) => setName(e.currentTarget.value)}
         />
       </label>
-      <label class="admin-alcohol-free">
-        <input
-          type="checkbox"
-          checked={nameAlcoholFree()}
-          onChange={(e) => setNameAlcoholFree(e.currentTarget.checked)}
-        />
-        <span>{translate('alcohol_free_label', props.lang)}</span>
-      </label>
       <Show when={!group()}>
         <label>
           <span>{translate('admin_min_label', props.lang)}</span>
@@ -181,14 +172,6 @@ export function AdminForm(props: AdminFormProps): JSX.Element {
                   value={preset().name}
                   onInput={(e) => updatePreset(index, { name: e.currentTarget.value })}
                 />
-                <label class="admin-alcohol-free">
-                  <input
-                    type="checkbox"
-                    checked={preset().alcohol_free}
-                    onChange={(e) => updatePreset(index, { alcohol_free: e.currentTarget.checked })}
-                  />
-                  <span>{translate('alcohol_free_label', props.lang)}</span>
-                </label>
                 <button
                   type="button"
                   class="btn btn--ghost btn--sm"

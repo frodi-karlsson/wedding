@@ -25,7 +25,6 @@ export function createRsvpState(
     guests.map((guest) => ({
       name: guest.name,
       dietary_preference: guest.dietary_preference,
-      alcohol_free: guest.alcohol_free,
       is_primary: guest.is_primary,
       co_primary: guest.co_primary,
     })),
@@ -53,7 +52,7 @@ export function addGuest(state: RsvpState): RsvpState {
     ...state,
     guests: [
       ...state.guests,
-      { name: '', dietary_preference: '', alcohol_free: false, is_primary: false, co_primary: false },
+      { name: '', dietary_preference: '', is_primary: false, co_primary: false },
     ],
   };
 }

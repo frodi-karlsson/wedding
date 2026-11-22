@@ -233,7 +233,6 @@ func handleRSVP(svc *invite.Service) http.HandlerFunc {
 			guests[i] = db.Guest{
 				Name:              g.Name,
 				DietaryPreference: g.DietaryPreference,
-				AlcoholFree:       g.AlcoholFree,
 				IsPrimary:         g.IsPrimary,
 				CoPrimary:         g.CoPrimary,
 			}

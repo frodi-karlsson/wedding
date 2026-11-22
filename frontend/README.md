@@ -67,7 +67,7 @@ Four languages: English (`en`), Icelandic (`is`), German (`de`), Swedish (`sv`).
 
 - `/` (and `/<lang>`) is the RSVP form. Pass `?id=<inviteId>` to load a specific
   invitation. The form prefills the invite's preset guests and lets the invitee
-  add/remove pluses up to `max_plus`, fill names/dietary/alcohol-free, and
+  add/remove pluses up to `max_plus`, fill names and dietary preferences, and
   submit.
 - `/admin` (and `/<lang>/admin`) is the admin panel (password-protected via the
   backend). Manage invites: create with preset guest names + a link-language

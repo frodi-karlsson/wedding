@@ -49,7 +49,7 @@ afterEach(() => {
 test('should GET /invites/{id} and return the invite with guests', async () => {
   const response = {
     invite: { id: 'test-id', name: 'Ada', min_plus: 0, max_plus: 1, submitted: false, message: '' },
-    guests: [{ id: 1, name: 'Ada', dietary_preference: 'vegetarian', alcohol_free: false, is_primary: true }],
+    guests: [{ id: 1, name: 'Ada', dietary_preference: 'vegetarian', is_primary: true }],
   };
   const fetchMock = setupFetch(response);
 
@@ -64,10 +64,10 @@ test('should GET /invites/{id} and return the invite with guests', async () => {
 });
 
 test('should POST /invites/{id}/rsvp with the guest list', async () => {
-  const guests = [{ name: 'Ada', dietary_preference: 'vegetarian', alcohol_free: false, is_primary: true, co_primary: false }];
+  const guests = [{ name: 'Ada', dietary_preference: 'vegetarian', is_primary: true, co_primary: false }];
   const response = {
     invite: { id: 'rsvp-id', name: 'Ada', min_plus: 0, max_plus: 1, submitted: true, message: '' },
-    guests: [{ id: 1, name: 'Ada', dietary_preference: 'vegetarian', alcohol_free: false, is_primary: true }],
+    guests: [{ id: 1, name: 'Ada', dietary_preference: 'vegetarian', is_primary: true }],
   };
   const fetchMock = setupFetch(response);
 
@@ -144,12 +144,12 @@ test('should POST /admin/invites with the full CreateInviteRequest body includin
     name: 'Ada',
     min_plus: 0,
     max_plus: 1,
-    guests: [{ name: 'Ada', alcohol_free: false }],
+    guests: [{ name: 'Ada' }],
     group: false,
   };
   const response = {
     invite: { id: 'created-id', name: 'Ada', min_plus: 0, max_plus: 1, submitted: false, message: '' },
-    guests: [{ id: 1, name: 'Ada', dietary_preference: 'vegetarian', alcohol_free: false, is_primary: true }],
+    guests: [{ id: 1, name: 'Ada', dietary_preference: 'vegetarian', is_primary: true }],
   };
   const fetchMock = setupFetch(response);
 
@@ -167,7 +167,7 @@ test('should POST /admin/invites with the full CreateInviteRequest body includin
 test('should GET /admin/invites/{id} for an admin invite', async () => {
   const response = {
     invite: { id: 'admin-id', name: 'Bob', min_plus: 1, max_plus: 2, submitted: false, message: '' },
-    guests: [{ id: 2, name: 'Bob', dietary_preference: 'vegan', alcohol_free: true, is_primary: true }],
+    guests: [{ id: 2, name: 'Bob', dietary_preference: 'vegan', is_primary: true }],
   };
   const fetchMock = setupFetch(response);
 
@@ -186,12 +186,12 @@ test('should PUT /admin/invites/{id} with the full update body including preset 
     name: 'Ada + Guest',
     min_plus: 0,
     max_plus: 1,
-    guests: [{ name: 'Ada + Guest', alcohol_free: true }],
+    guests: [{ name: 'Ada + Guest' }],
     group: false,
   };
   const response = {
     invite: { id: 'update-id', name: 'Ada + Guest', min_plus: 0, max_plus: 1, submitted: false, message: '' },
-    guests: [{ id: 1, name: 'Ada + Guest', dietary_preference: 'vegetarian', alcohol_free: false, is_primary: true }],
+    guests: [{ id: 1, name: 'Ada + Guest', dietary_preference: 'vegetarian', is_primary: true }],
   };
   const fetchMock = setupFetch(response);
 

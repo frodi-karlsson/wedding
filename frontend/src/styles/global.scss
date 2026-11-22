@@ -288,50 +288,6 @@ input, textarea, select {
     font-size: var(--step--1);
     color: var(--color-text-muted);
   }
-  .checkbox {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    align-self: center;
-    gap: var(--space-2);
-    margin-top: var(--space-1);
-    cursor: pointer;
-    user-select: none;
-    input {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 1.2rem;
-      height: 1.2rem;
-      margin: 0;
-      padding: 0;
-      flex: 0 0 auto;
-      display: grid;
-      place-content: center;
-      border: 1.5px solid var(--color-border-strong);
-      border-radius: var(--radius-sm);
-      background: var(--color-surface);
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-      &::after {
-        content: '';
-        width: 0.35rem;
-        height: 0.6rem;
-        border: solid #fff;
-        border-width: 0 2px 2px 0;
-        transform: rotate(45deg) scale(0);
-        transition: transform 0.12s ease;
-      }
-      &:checked {
-        background: var(--color-accent);
-        border-color: var(--color-accent);
-        &::after { transform: rotate(45deg) scale(1); }
-      }
-      &:focus-visible {
-        outline: 2px solid var(--color-accent);
-        outline-offset: 2px;
-      }
-    }
-  }
 }
 .rsvp-form .rsvp-message {
   display: flex;
@@ -484,7 +440,7 @@ input, textarea, select {
   }
 }
 .admin-form { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; }
-.admin-form .admin-group-toggle, .admin-form .admin-alcohol-free {
+.admin-form .admin-group-toggle {
   flex-direction: row;
   align-items: center;
   gap: var(--space-2);

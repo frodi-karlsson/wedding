@@ -48,7 +48,7 @@ func TestSubmitRSVP_Valid(t *testing.T) {
 
 	guests := []db.Guest{
 		{Name: "Frodi", IsPrimary: true},
-		{Name: "Carla", DietaryPreference: "vegetarian", AlcoholFree: true},
+		{Name: "Carla", DietaryPreference: "vegetarian"},
 	}
 	savedInv, savedGuests, err := svc.SubmitRSVP(ctx, inv.ID, guests, "")
 	if err != nil {
@@ -238,7 +238,7 @@ func TestSubmitRSVP_Group_Valid(t *testing.T) {
 	}
 	guests := []db.Guest{
 		{Name: "Alice", CoPrimary: true},
-		{Name: "Bob", CoPrimary: true, AlcoholFree: true},
+		{Name: "Bob", CoPrimary: true},
 	}
 	_, saved, err := svc.SubmitRSVP(ctx, inv.ID, guests, "see you")
 	if err != nil {

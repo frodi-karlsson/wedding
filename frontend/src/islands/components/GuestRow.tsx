@@ -33,10 +33,6 @@ export function GuestRow(props: GuestRowProps): JSX.Element {
     props.onUpdate(props.index, { dietary_preference: e.currentTarget.value });
   }
 
-  function onAlcoholFreeChange(e: Event & { currentTarget: HTMLInputElement }) {
-    props.onUpdate(props.index, { alcohol_free: e.currentTarget.checked });
-  }
-
   function onRemoveClick() {
     props.onRemove(props.index);
   }
@@ -57,14 +53,6 @@ export function GuestRow(props: GuestRowProps): JSX.Element {
           value={props.guest.dietary_preference}
           onInput={onDietaryInput}
         />
-      </label>
-      <label class="checkbox">
-        <input
-          type="checkbox"
-          checked={props.guest.alcohol_free}
-          onChange={onAlcoholFreeChange}
-        />
-        <span>{translate('alcohol_free_label', props.lang)}</span>
       </label>
       {!props.guest.is_primary && props.canRemove !== false && (
         <button

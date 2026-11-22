@@ -185,9 +185,6 @@ func buildRSVPEmailBody(inv *db.Invite, guests []db.Guest, message string) strin
 		if g.DietaryPreference != "" {
 			fmt.Fprintf(&b, "  Dietary: %s\n", g.DietaryPreference)
 		}
-		if g.AlcoholFree {
-			fmt.Fprintf(&b, "  Alcohol-free: yes\n")
-		}
 	}
 	if message != "" {
 		fmt.Fprintf(&b, "\nMessage: %s\n", message)

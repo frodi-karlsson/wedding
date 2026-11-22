@@ -37,9 +37,6 @@ export function AdminSubmission(props: AdminSubmissionProps): JSX.Element {
               <p class="submission-guest__detail">
                 {translate('dietary_label', props.lang)}: {guest.dietary_preference || '—'}
               </p>
-              <p class="submission-guest__detail">
-                {translate('alcohol_free_label', props.lang)}: {guest.alcohol_free ? '✓' : '—'}
-              </p>
             </div>
           )}
         </For>

@@ -15,7 +15,7 @@ function mockInvite(overrides: Partial<InviteResponse> = {}): InviteResponse {
 }
 
 function mockGuest(overrides: Partial<GuestResponse> = {}): GuestResponse {
-  return { id: 1, name: 'Ada', dietary_preference: '', alcohol_free: false, is_primary: true, co_primary: false, ...overrides };
+  return { id: 1, name: 'Ada', dietary_preference: '', is_primary: true, co_primary: false, ...overrides };
 }
 
 test('should create state with the primary guest first and status ready', () => {
@@ -32,14 +32,12 @@ test('should create state with the primary guest first and status ready', () => 
   expect(state.guests[0]).toEqual({
     name: 'Ada',
     dietary_preference: '',
-    alcohol_free: false,
     is_primary: true,
     co_primary: false,
   });
   expect(state.guests[1]).toEqual({
     name: 'Guest',
     dietary_preference: '',
-    alcohol_free: false,
     is_primary: false,
     co_primary: false,
   });
@@ -50,7 +48,6 @@ test('should create state mapping existing guest data into GuestInput', () => {
   const guest = mockGuest({
     name: 'Bob',
     dietary_preference: 'vegan',
-    alcohol_free: true,
     is_primary: true,
   });
 
@@ -59,7 +56,6 @@ test('should create state mapping existing guest data into GuestInput', () => {
   expect(state.guests[0]).toEqual({
     name: 'Bob',
     dietary_preference: 'vegan',
-    alcohol_free: true,
     is_primary: true,
     co_primary: false,
   });
@@ -74,7 +70,6 @@ test('should add a non-primary empty guest row when under max_plus', () => {
   expect(next.guests[1]).toEqual({
     name: '',
     dietary_preference: '',
-    alcohol_free: false,
     is_primary: false,
     co_primary: false,
   });
