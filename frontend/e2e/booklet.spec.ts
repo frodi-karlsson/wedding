@@ -62,6 +62,28 @@ test('booklet text never overflows a page and each speech starts a page', async 
   expect(bodies.filter((b) => b.endsOnHeading)).toEqual([]);
 });
 
+test('booklet leaves the page after the cover blank and numbers text pages from 1', async ({ page }) => {
+  await openBooklet(page);
+  const preview = page.locator('.booklet-preview');
+
+  const folios = await preview.locator('.booklet-folio').allTextContents();
+
+  await expect(preview.locator('.booklet-page[data-page="2"]')).toHaveText('');
+  await expect(preview.locator('.booklet-page[data-page="3"] .booklet-heading')).toHaveText('Anna');
+  await expect(preview.locator('.booklet-page[data-page="3"] .booklet-folio')).toHaveText('1');
+  expect(folios).toEqual(folios.map((_, i) => String(i + 1)));
+});
+
+test('booklet ends on a blank page inside the back cover', async ({ page }) => {
+  await openBooklet(page);
+  const count = await previewPages(page).count();
+
+  const preview = page.locator('.booklet-preview');
+
+  await expect(preview.locator(`.booklet-page[data-page="${count - 1}"]`)).toHaveText('');
+  await expect(preview.locator(`.booklet-page[data-page="${count}"]`)).toHaveText('');
+});
+
 test('booklet warns about speeches with no text in its language', async ({ page }) => {
   await openBooklet(page);
 

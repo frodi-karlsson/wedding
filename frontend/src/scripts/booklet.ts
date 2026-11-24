@@ -18,6 +18,23 @@ export function paddedPageCount(pages: number): number {
   return Math.max(4, Math.ceil(pages / 4) * 4);
 }
 
+/** What goes on each page: the cover, a blank page, or text page n (its folio). */
+export type PageSlot = 'cover' | 'blank' | number;
+
+/**
+ * Orders a booklet with `contentPages` pages of text. The inside of the front
+ * cover is blank so the text opens on a right-hand page 1, and the inside and
+ * outside of the back cover are blank. Extra blanks to fill the last sheet go
+ * after the text.
+ */
+export function bookletPlan(contentPages: number): PageSlot[] {
+  const front: PageSlot[] = ['cover', 'blank'];
+  const text = Array.from({ length: contentPages }, (_, i): PageSlot => i + 1);
+  const total = paddedPageCount(front.length + text.length + 2);
+  const back = Array.from({ length: total - front.length - text.length }, (): PageSlot => 'blank');
+  return [...front, ...text, ...back];
+}
+
 /** Page numbers printed on one A4 sheet, each side as [left half, right half]. */
 export interface Sheet {
   front: [number, number];

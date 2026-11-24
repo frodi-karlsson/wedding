@@ -102,3 +102,15 @@ test('should place the toastmasters email exactly once in every language', () =>
 
   expect(placeholders).toEqual(LOCALE_CODES.map(() => 1));
 });
+
+test('should wrap exactly one honeymoon phrase in help markers in every language', () => {
+  const phrases = LOCALE_CODES.map((code) => translate('gifts_body2', code).match(/\{help\}(.+?)\{\/help\}/g)?.length ?? 0);
+
+  expect(phrases).toEqual(LOCALE_CODES.map(() => 1));
+});
+
+test('should place the toastmasters email exactly once in every honeymoon note', () => {
+  const placeholders = LOCALE_CODES.map((code) => translate('gifts_honeymoon_note', code).split('{email}').length - 1);
+
+  expect(placeholders).toEqual(LOCALE_CODES.map(() => 1));
+});

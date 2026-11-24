@@ -11,6 +11,12 @@ const { lang } = Astro.props;
 const TOASTMASTERS_EMAIL = 'toast@carlaochfrodi.wedding';
 const TOASTMASTERS = ['Siri Andersson', 'Tobias Gummeson'];
 const [reachBefore, reachAfter] = translate('toastmasters_reach', lang).split('{email}');
+const [giftsBefore, honeymoonPhrase, giftsAfter] = translate('gifts_body2', lang).split(/\{\/?help\}/);
+const [honeymoonBefore, honeymoonAfter] = translate('gifts_honeymoon_note', lang).split('{email}');
+
+// Swedish readers expect the dashed area code, everyone else the plain international form.
+const displayPhone = (phone: string) => (lang === 'sv' ? phone : phone.replace('-', ' '));
+const dialablePhone = (phone: string) => phone.replace(/[\s-]/g, '');
 
 const SCHEDULE_STEPS = [1, 2, 3, 4, 5] as const;
 
@@ -103,8 +109,8 @@ const contacts: { nameKey: string; phone?: string; email: string }[] = [
   <p class="body-text">{translate('speeches_body3', lang)}</p>
   <p class="body-text">{translate('speeches_body4', lang)}</p>
   <p class="body-text">{translate('speeches_body5', lang)}</p>
+  <p class="body-text">{translate('speeches_equipment', lang)}</p>
   <p class="body-text">{translate('speeches_body6', lang)}</p>
-  <!-- TODO: equipment/instruments info, awaiting final copy from couple -->
 </Section>
 
 <!-- TOASTMASTERS -->
@@ -123,7 +129,14 @@ const contacts: { nameKey: string; phone?: string; email: string }[] = [
 <Section id="gifts" variant="powder" center>
   <h2 class="section__heading">{translate('gifts_eyebrow', lang)}</h2>
   <p class="body-text">{translate('gifts_body1', lang)}</p>
-  <p class="body-text">{translate('gifts_body2', lang)}</p>
+  <p class="body-text">
+    {giftsBefore}<span class="info-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="honeymoon-note" data-popover-trigger="honeymoon-note">{honeymoonPhrase}</span>{giftsAfter}
+  </p>
+  <div id="honeymoon-note" class="info-popover" popover>
+    <p>
+      {honeymoonBefore}<a href={`mailto:${TOASTMASTERS_EMAIL}`} class="contact-link">{TOASTMASTERS_EMAIL}</a>{honeymoonAfter}
+    </p>
+  </div>
 </Section>
 
 <!-- RSVP / OSA -->
@@ -143,7 +156,7 @@ const contacts: { nameKey: string; phone?: string; email: string }[] = [
         <p class="contact-name">{translate(c.nameKey, lang)}</p>
         {c.phone && (
           <p class="contact-detail">
-            <a href={`tel:${c.phone.replace(/\s/g, '')}`} class="contact-link">{c.phone}</a>
+            <a href={`tel:${dialablePhone(c.phone)}`} class="contact-link">{displayPhone(c.phone)}</a>
           </p>
         )}
         <p class="contact-detail">
@@ -322,6 +335,49 @@ const contacts: { nameKey: string; phone?: string; email: string }[] = [
     color: var(--color-ink);
   }
 
+  /* ── Honeymoon help ─────────────────────────────────────────────── */
+  .info-trigger {
+    text-decoration: underline dotted;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .info-trigger:hover {
+    color: var(--color-accent-hover);
+  }
+
+  .info-trigger:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .info-popover {
+    margin: auto;
+    max-width: min(24rem, calc(100vw - 2rem));
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: #3a5074;
+    line-height: var(--leading-relaxed);
+    box-shadow: 0 8px 28px rgb(27 46 74 / 0.18);
+  }
+
+  @media (min-width: 680px) {
+    .info-popover {
+      padding: var(--space-8);
+    }
+  }
+
+  .info-popover p {
+    margin: 0;
+  }
+
+  .info-popover::backdrop {
+    background: rgb(27 46 74 / 0.15);
+  }
+
   /* ── Contact cards ───────────────────────────────────────────────── */
   .contact-grid {
     display: grid;
@@ -370,5 +426,7 @@ const contacts: { nameKey: string; phone?: string; email: string }[] = [
 
 <script>
   import { initReveal } from '../scripts/reveal';
+  import { initPopoverTriggers } from '../scripts/popover-trigger';
   initReveal();
+  initPopoverTriggers();
 </script>

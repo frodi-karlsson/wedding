@@ -2,13 +2,13 @@ import { createMemo, createSignal, For, Match, onCleanup, onMount, Show, Switch,
 import { Dynamic, Portal } from 'solid-js/web';
 import { LOCALES, localePrefix, translate, type Lang } from '../scripts/i18n';
 import { api } from '../scripts/api';
-import { bookletBlocks, impose, paddedPageCount, spreads, type Block } from '../scripts/booklet';
+import { bookletBlocks, bookletPlan, impose, spreads, type Block } from '../scripts/booklet';
 import { blockClass, blockTag, paginate } from '../scripts/booklet.layout';
 import type { SpeechResponse } from '../scripts/types.gen';
 
 type PrintLayout = 'home' | 'shop';
 
-type Page = { kind: 'cover' } | { kind: 'content'; blocks: Block[] } | { kind: 'blank' };
+type Page = { kind: 'cover' } | { kind: 'content'; blocks: Block[]; folio: number } | { kind: 'blank' };
 
 // Every face the booklet uses. Measuring before these load would lay text out
 // in a fallback font and break pages in the wrong places.
@@ -54,11 +54,12 @@ export function BookletPanel(props: { lang: Lang }): JSX.Element {
 
   function layOut() {
     if (!measureBody || speeches() === undefined) return;
-    const contentPages = paginate(measureBody, content().blocks).map((blocks): Page => ({ kind: 'content', blocks }));
-    const laidOut: Page[] = [{ kind: 'cover' }, ...contentPages];
-    const total = paddedPageCount(laidOut.length);
-    while (laidOut.length < total) laidOut.push({ kind: 'blank' });
-    setPages(laidOut);
+    const textPages = paginate(measureBody, content().blocks);
+    setPages(
+      bookletPlan(textPages.length).map((slot): Page =>
+        typeof slot === 'number' ? { kind: 'content', blocks: textPages[slot - 1], folio: slot } : { kind: slot },
+      ),
+    );
   }
 
   onMount(async () => {
@@ -98,13 +99,13 @@ export function BookletPanel(props: { lang: Lang }): JSX.Element {
               <p class="booklet-cover__date">{translate('hero_date', bookLang())}</p>
             </div>
           </Match>
-          <Match when={page()?.kind === 'content' ? (page() as { blocks: Block[] }) : undefined}>
+          <Match when={page()?.kind === 'content' ? (page() as { blocks: Block[]; folio: number }) : undefined}>
             {(contentPage) => (
               <>
                 <div class="booklet-page__body">
                   <For each={contentPage().blocks}>{(block) => <BlockView block={block} />}</For>
                 </div>
-                <span class="booklet-folio">{pageProps.number}</span>
+                <span class="booklet-folio">{contentPage().folio}</span>
               </>
             )}
           </Match>

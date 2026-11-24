@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { bookletBlocks, impose, paddedPageCount, spreads } from '../src/scripts/booklet';
+import { bookletBlocks, bookletPlan, impose, paddedPageCount, spreads } from '../src/scripts/booklet';
 import type { SpeechResponse } from '../src/scripts/types.gen';
 
 function speech(id: number, speaker: string, title: string, bodies: Record<string, string>): SpeechResponse {
@@ -18,6 +18,24 @@ test('should pad the page count up to a multiple of four', () => {
   const counts = [1, 4, 5, 8, 9].map(paddedPageCount);
 
   expect(counts).toEqual([4, 4, 8, 8, 12]);
+});
+
+test('should open on a blank page after the cover and number text pages from 1', () => {
+  const plan = bookletPlan(3);
+
+  expect(plan.slice(0, 5)).toEqual(['cover', 'blank', 1, 2, 3]);
+});
+
+test('should always end on two blank pages, inside and outside the back cover', () => {
+  const endings = [1, 2, 3, 4, 5].map((content) => bookletPlan(content).slice(-2));
+
+  expect(endings).toEqual([1, 2, 3, 4, 5].map(() => ['blank', 'blank']));
+});
+
+test('should fill whole sheets with the fewest blank pages', () => {
+  const lengths = [1, 4, 5, 8].map((content) => bookletPlan(content).length);
+
+  expect(lengths).toEqual([8, 8, 12, 12]);
 });
 
 test('should impose an eight page booklet onto two sheets', () => {
