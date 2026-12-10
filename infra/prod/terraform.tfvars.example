@@ -28,3 +28,8 @@ healthchecks_ping_url = "https://hc-ping.com/your-uuid"
 # droplet_size        = "s-1vcpu-1gb"
 # resend_from         = "rsvp@carlaochfrodi.wedding"
 # cors_allowed_origins = "https://carlaochfrodi.wedding"
+
+migadu_username     = "you@example.com"
+migadu_token        = "migadu-api-key"
+migadu_verification = "abcd1234"
+toast_invite_email  = "toastmaster@example.com"

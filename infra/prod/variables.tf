@@ -14,7 +14,7 @@ variable "ssh_public_key" {
 variable "cloudflare_api_token" {
   type        = string
   sensitive   = true
-  description = "Cloudflare API token with Pages, DNS, Zone Settings, Email Routing Rules (zone) and Email Routing Addresses (account) edit permissions."
+  description = "Cloudflare API token with Pages, DNS and Zone Settings edit permissions."
 }
 
 variable "cloudflare_account_id" {
@@ -86,7 +86,7 @@ variable "resend_from" {
 
 variable "resend_to" {
   type        = string
-  description = "Recipient for RSVP notifications, backup-failure alerts, and mail forwarded from toast@ via Email Routing. Required (no default) so the address is set deliberately per deployment."
+  description = "Recipient for RSVP notifications and backup-failure alerts. Required (no default) so the address is set deliberately per deployment."
 }
 
 variable "cors_allowed_origins" {
@@ -115,3 +115,26 @@ variable "droplet_size" {
   default = "s-1vcpu-1gb"
 }
 
+
+# --- Migadu (inbound mail for toast@) ---
+variable "migadu_username" {
+  type        = string
+  sensitive   = true
+  description = "Email address of the Migadu account that owns the API key."
+}
+
+variable "migadu_token" {
+  type        = string
+  sensitive   = true
+  description = "Migadu API key (My Account > API Keys)."
+}
+
+variable "migadu_verification" {
+  type        = string
+  description = "The code from the hosted-email-verify TXT record on the domain's DNS setup page in Migadu."
+}
+
+variable "toast_invite_email" {
+  type        = string
+  description = "Where Migadu sends the invitation to set the toast@ password, normally one of the toastmasters' own addresses."
+}

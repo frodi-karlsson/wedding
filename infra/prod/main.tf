@@ -238,35 +238,83 @@ resource "cloudflare_dns_record" "resend_dmarc" {
   ttl     = 1
 }
 
-# --- Email Routing: inbound forwarding for @carlaochfrodi.wedding ---
-# Enabling routing makes Cloudflare add and lock the apex MX + SPF records, so
-# they are not declared as cloudflare_dns_record. Outbound Resend records live on
-# the "send" subdomain and do not conflict.
-resource "cloudflare_email_routing_dns" "main" {
+# --- Inbound mail: Migadu hosts the mailboxes for @carlaochfrodi.wedding ---
+# The account and the domain itself are created by hand in the Migadu dashboard,
+# since the provider cannot manage them. Everything else is declared here.
+# Outbound Resend records live on the "send" subdomain and do not conflict.
+
+resource "cloudflare_dns_record" "migadu_verify" {
   zone_id = var.cloudflare_zone_id
+  name    = var.domain
+  type    = "TXT"
+  content = "hosted-email-verify=${var.migadu_verification}"
+  proxied = false
+  ttl     = 1
 }
 
-# Cloudflare emails a verification link to this address on creation. Rules that
-# forward to it are rejected until it is clicked, so a fresh setup needs a
-# second apply after verifying.
-resource "cloudflare_email_routing_address" "forward_to" {
-  account_id = var.cloudflare_account_id
-  email      = var.resend_to
+resource "cloudflare_dns_record" "migadu_mx" {
+  for_each = { aspmx1 = 10, aspmx2 = 20 }
+
+  zone_id  = var.cloudflare_zone_id
+  name     = var.domain
+  type     = "MX"
+  content  = "${each.key}.migadu.com"
+  priority = each.value
+  proxied  = false
+  ttl      = 1
 }
 
-resource "cloudflare_email_routing_rule" "toast" {
+resource "cloudflare_dns_record" "migadu_spf" {
   zone_id = var.cloudflare_zone_id
-  name    = "toast"
-  enabled = true
-  matchers = [{
-    type  = "literal"
-    field = "to"
-    value = "toast@${var.domain}"
-  }]
-  actions = [{
-    type  = "forward"
-    value = [cloudflare_email_routing_address.forward_to.email]
-  }]
+  name    = var.domain
+  type    = "TXT"
+  content = "v=spf1 include:spf.migadu.com -all"
+  proxied = false
+  ttl     = 1
+}
 
-  depends_on = [cloudflare_email_routing_dns.main]
+resource "cloudflare_dns_record" "migadu_dkim" {
+  for_each = toset(["key1", "key2", "key3"])
+
+  zone_id = var.cloudflare_zone_id
+  name    = "${each.key}._domainkey.${var.domain}"
+  type    = "CNAME"
+  content = "${each.key}.${var.domain}._domainkey.migadu.com"
+  proxied = false
+  ttl     = 1
+}
+
+# Lets mail apps configure themselves from just the address and password.
+resource "cloudflare_dns_record" "migadu_autoconfig" {
+  zone_id = var.cloudflare_zone_id
+  name    = "autoconfig.${var.domain}"
+  type    = "CNAME"
+  content = "autoconfig.migadu.com"
+  proxied = false
+  ttl     = 1
+}
+
+resource "cloudflare_dns_record" "migadu_autodiscover" {
+  zone_id = var.cloudflare_zone_id
+  name    = "_autodiscover._tcp.${var.domain}"
+  type    = "SRV"
+  ttl     = 1
+  # Cloudflare mirrors the SRV priority at the top level, so set it here too.
+  priority = 0
+  data = {
+    priority = 0
+    weight   = 1
+    port     = 443
+    target   = "autodiscover.migadu.com"
+  }
+}
+
+# Migadu emails the invitation to toast_invite_email, where the toastmasters set
+# their own password, so no password is kept in this config or in state.
+resource "migadu_mailbox" "toast" {
+  name                    = "Toastmasters"
+  domain_name             = var.domain
+  local_part              = "toast"
+  password_method         = "invitation"
+  password_recovery_email = var.toast_invite_email
 }

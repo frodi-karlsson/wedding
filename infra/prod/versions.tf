@@ -10,6 +10,10 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "~> 5.0"
     }
+    migadu = {
+      source  = "metio/migadu"
+      version = "~> 2026.12"
+    }
   }
 }
 
@@ -19,4 +23,9 @@ provider "digitalocean" {
 
 provider "cloudflare" {
   api_token = var.cloudflare_api_token
+}
+
+provider "migadu" {
+  username = var.migadu_username
+  token    = var.migadu_token
 }
