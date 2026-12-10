@@ -317,4 +317,9 @@ resource "migadu_mailbox" "toast" {
   local_part              = "toast"
   password_method         = "invitation"
   password_recovery_email = var.toast_invite_email
+
+  # The provider sends false for any unset flag instead of Migadu's defaults.
+  may_receive     = true
+  may_send        = true
+  may_access_imap = true
 }
